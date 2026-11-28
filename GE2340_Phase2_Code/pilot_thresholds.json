@@ -1,0 +1,11 @@
+{
+  "source": "Suggested starting thresholds for clip-vit-large-patch14 (after removing data leakage)",
+  "rule": "Return NONE when the top score is strictly below the threshold; otherwise return up to three candidates.",
+  "note": "These are initial suggestions. Re-tune after running the fixed script.",
+  "text_weight": 0.25,
+  "thresholds": {
+    "colour_and_edges": 0.55,
+    "image_only": 0.28,
+    "image_and_text": 0.26
+  }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Campus Lost-and-Found Matching</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; background:#fafafa; }
+    h1 { color:#1F4E79; }
+    form { background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+    label { display:block; margin:10px 0 4px; font-weight:600; }
+    input, textarea { width:100%; padding:8px; box-sizing:border-box; }
+    button { margin-top:16px; padding:12px 24px; background:#1F4E79; color:white; border:none; border-radius:6px; }
+    button:disabled { background:#999; }
+    .card { display:flex; gap:14px; background:white; padding:12px; margin:10px 0; border-radius:8px; }
+    .card img { width:110px; height:110px; object-fit:cover; border-radius:6px; }
+    .score { color:#2E75B6; font-weight:bold; }
+    #loading { display:none; margin-top:12px; color:#1F4E79; font-weight:600; }
+    .nomatch { background:#fff3cd; padding:16px; border-radius:8px; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <h1>Campus Lost-and-Found Matching</h1>
+  <p>Upload a photo and optional details. Catalogue contains {{ count }} items.</p>
+
+  <form id="f" method="post" enctype="multipart/form-data">
+    <label>Photo (required)</label>
+    <input type="file" name="photo" accept="image/*" required>
+
+    <label>Category</label>
+    <input type="text" name="category" placeholder="e.g. Pen, Headphones, Bottle">
+
+    <label>Short Description</label>
+    <input type="text" name="description" placeholder="e.g. red Uni-ball pen">
+
+    <label>Main Color</label>
+    <input type="text" name="color" placeholder="e.g. Black, Red">
+
+    <label>Special Features</label>
+    <textarea name="features" rows="2" placeholder="e.g. red clip, Anker logo"></textarea>
+
+    <button type="submit" id="btn">Search</button>
+    <div id="loading">Searching, please wait...</div>
+  </form>
+
+  {% if no_match %}
+    <div class="nomatch"><strong>No Match</strong> — No sufficiently similar item was found in the catalogue.</div>
+  {% endif %}
+
+  {% if results %}
+    <h2>Top Matches</h2>
+    {% for score, item in results %}
+      <div class="card">
+        {% if item.b64 %}<img src="data:image/jpeg;base64,{{ item.b64 }}">{% endif %}
+        <div>
+          <strong>{{ item.id }}</strong> — {{ item.desc }}<br>
+          <span class="score">Score: {{ "%.3f"|format(score) }}</span><br>
+          Category: {{ item.category }}<br>
+          Color: {{ item.color }}<br>
+          Features: {{ item.features }}
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <script>
+    document.getElementById("f").addEventListener("submit", () => {
+      const b = document.getElementById("btn");
+      b.disabled = true;
+      b.textContent = "Searching...";
+      document.getElementById("loading").style.display = "block";
+    });
+  </script>
+</body>
+</html>
